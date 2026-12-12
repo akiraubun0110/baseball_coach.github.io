@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>九局下半：機率總教練</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-sub: #f8fafc;
+      --bg-accent-soft: #eff6ff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-text: #ffffff;
+      --success-bg: #dcfce7;
+      --success-border: #16a34a;
+      --success-text: #14532d;
+      --warn-bg: #fef3c7;
+      --warn-border: #d97706;
+      --warn-text: #78350f;
+      --danger-bg: #fee2e2;
+      --danger-border: #dc2626;
+      --danger-text: #7f1d1d;
+      --field-grass: #15803d;
+      --field-dirt: #b45309;
+      --base-off: #e2e8f0;
+      --base-on: #f59e0b;
+      --out-off: #cbd5e1;
+      --out-on: #dc2626;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark-mode {
+      --bg-page: #0b1120;
+      --bg-card: #1e293b;
+      --bg-sub: #0f172a;
+      --bg-accent-soft: #172554;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-color: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-text: #ffffff;
+      --success-bg: #052e16;
+      --success-border: #22c55e;
+      --success-text: #bbf7d0;
+      --warn-bg: #451a03;
+      --warn-border: #f59e0b;
+      --warn-text: #fde68a;
+      --danger-bg: #450a0a;
+      --danger-border: #ef4444;
+      --danger-text: #fecaca;
+      --field-grass: #166534;
+      --field-dirt: #92400e;
+      --base-off: #475569;
+      --base-on: #fbbf24;
+      --out-off: #475569;
+      --out-on: #ef4444;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 12px;
+      overflow-x: hidden;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .app-container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* 全域錯誤提示橫幅（防白畫面） */
+    #errorBanner {
+      display: none;
+      background: var(--danger-bg);
+      border: 2px solid var(--danger-border);
+      color: var(--danger-text);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    /* 隱藏測試模式提示（僅網址帶 ?test= 時顯示） */
+    #testModeBanner {
+      display: none;
+      background: var(--warn-bg);
+      border: 2px dashed var(--warn-border);
+      color: var(--warn-text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    /* 頂部資訊列：手機 360px 自動換行不溢出 */
+    .top-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .app-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .app-subtitle {
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+
+    @media (min-width: 480px) {
+      .top-actions {
+        width: auto;
+      }
+    }
+
+    .btn {
+      min-height: 56px;
+      padding: 10px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: transform 0.08s, background-color 0.15s;
+      touch-action: manipulation;
+    }
+
+    .top-actions .btn {
+      flex: 1 1 auto;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--bg-sub);
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* 記分板 */
+    .scoreboard {
+      background: var(--bg-card);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .inning-pill {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .score-display {
+      font-size: 1.35rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .score-num {
+      font-size: 1.65rem;
+      color: var(--primary);
+      padding: 0 2px;
+    }
+
+    .score-status-tag {
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg-accent-soft);
+      color: var(--primary);
+    }
+
+    /* 卡片區塊 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    /* 首頁統計 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    /* 棒球場狀態區 */
+    .field-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .diamond-wrap {
+      flex: 0 0 108px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .situation-info {
+      flex: 1 1 200px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .outs-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .out-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .out-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--out-off);
+      border: 2px solid var(--border-color);
+      display: inline-block;
+    }
+
+    .out-dot.active {
+      background: var(--out-on);
+      border-color: var(--out-on);
+    }
+
+    .outs-text {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--danger-border);
+    }
+
+    .bases-text {
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .situation-desc {
+      font-size: 1.05rem;
+      color: var(--text-main);
+    }
+
+    .difficulty-badge {
+      display: inline-block;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+      margin-bottom: 10px;
+    }
+
+    /* 戰術選項大卡片（直向排列，高度 >= 56px，字體 >= 16px） */
+    .tactics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tactic-card {
+      width: 100%;
+      min-height: 84px;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 1rem;
+      color: var(--text-main);
+      transition: border-color 0.15s, background-color 0.15s, transform 0.08s;
+      touch-action: manipulation;
+    }
+
+    .tactic-card:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--bg-accent-soft);
+    }
+
+    .tactic-card:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .tactic-card:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .tactic-card.selected {
+      border-color: var(--primary);
+      background: var(--bg-accent-soft);
+      opacity: 1;
+    }
+
+    .tactic-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tactic-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .tactic-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .metric-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-color);
+    }
+
+    .metric-rate {
+      color: var(--primary);
+    }
+
+    .metric-win {
+      color: var(--success-border);
+    }
+
+    .metric-fail {
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+
+    .metric-fail.penalty {
+      color: var(--danger-border);
+      font-weight: 700;
+    }
+
+    /* 結果揭曉卡片 */
+    .result-box {
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+      border: 2px solid var(--border-color);
+    }
+
+    .result-box.win {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    .result-box.lose {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .result-headline {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .coach-feedback {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      border: 1px solid var(--border-color);
+      font-size: 1rem;
+    }
+
+    .ev-formula {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 1.05rem;
+      margin: 6px 0;
+    }
+
+    .late-inning-tip {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 2px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .rank-list {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      margin-top: 10px;
+    }
+
+    .rank-item {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border-color);
+      font-size: 1rem;
+    }
+
+    .rank-item:last-child {
+      border-bottom: none;
+    }
+
+    /* 第9局自動跳轉進度條 */
+    .auto-next-bar {
+      margin-top: 12px;
+      min-height: 56px;
+      background: var(--bg-card);
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--primary);
+      transition: width 2.5s linear;
+    }
+
+    /* 結算畫面 */
+    .summary-banner {
+      text-align: center;
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      border: 2px solid var(--primary);
+      background: var(--bg-accent-soft);
+    }
+
+    .summary-outcome {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .luck-note {
+      background: var(--bg-sub);
+      border-left: 4px solid var(--primary);
+      padding: 12px;
+      border-radius: 8px;
+      margin: 12px 0;
+      font-size: 1rem;
+    }
+
+    .review-item {
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--bg-sub);
+      font-size: 1rem;
+    }
+
+    .review-item.missed {
+      border-left: 5px solid var(--warn-border);
+    }
+
+    .review-item.optimal {
+      border-left: 5px solid var(--success-border);
+    }
+
+    .manual-copy-box {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .manual-copy-box textarea {
+      width: 100%;
+      min-height: 88px;
+      padding: 10px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 2px solid var(--primary);
+      background: var(--bg-sub);
+      color: var(--text-main);
+    }
+
+    /* 規則彈窗 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 100;
+      padding: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      max-width: 640px;
+      margin: 16px auto;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 18px;
+      border: 2px solid var(--border-color);
+    }
+
+    .modal-content h2 {
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-content h3 {
+      font-size: 1.15rem;
+      margin: 14px 0 6px;
+      color: var(--primary);
+    }
+
+    .modal-content p, .modal-content li {
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-content ul {
+      padding-left: 20px;
+    }
+
+    .example-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 8px 0;
+      font-size: 1rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 全域錯誤提示區塊 -->
+    <div id="errorBanner" role="alert"></div>
+
+    <!-- 隱藏測試模式提示（僅網址帶 ?test= 時顯示） -->
+    <div id="testModeBanner" role="status"></div>
+
+    <!-- 頂部導覽列 -->
+    <header class="top-bar">
+      <div class="app-title-group">
+        <div class="app-title">⚾ 九局下半：機率總教練</div>
+        <div class="app-subtitle">國中數學：機率・百分比・期望值</div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn btn-outline" id="btnRules">📖 規則教學</button>
+        <button type="button" class="btn btn-outline" id="btnTheme">🌓 切換深淺色</button>
+      </div>
+    </header>
+
+    <!-- 全程可見記分板（遊戲進行中顯示） -->
+    <section id="scoreboardSection" class="scoreboard hidden" aria-label="即時記分板">
+      <div class="inning-pill" id="inningIndicator">第 1 / 9 局</div>
+      <div class="score-display">
+        <span>我方 <strong class="score-num" id="myScoreDisplay">0</strong> 分</span>
+        <span>：</span>
+        <span>對手 <strong class="score-num" id="oppScoreDisplay">0</strong> 分</span>
+      </div>
+      <div class="score-status-tag" id="scoreDiffDisplay">雙方平手</div>
+    </section>
+
+    <!-- 1. 首頁畫面 -->
+    <main id="startScreen" class="card">
+      <h1 style="font-size: 1.4rem; margin-bottom: 10px;">歡迎來到總教練休息室！</h1>
+      <p style="margin-bottom: 12px;">
+        一場比賽共 <strong>9 局</strong>，每局你都要在三個戰術中做出選擇。先算出每個戰術的<strong>期望值</strong>，帶領球隊逆轉奪勝吧！
+      </p>
+
+      <div class="example-box">
+        <strong>📌 結束與勝負條件：</strong>
+        <p style="margin-top: 4px;">
+          打完 <strong>第 9 局</strong> 自動結算：我方總分<strong>高於</strong>對手為「勝」、<strong>低於</strong>對手為「敗」、<strong>相同</strong>為「和局」。
+        </p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">歷史最高得分</div>
+          <div class="stat-val" id="bestScoreStat">0 分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">累計執教場次</div>
+          <div class="stat-val" id="gamesPlayedStat">0 場</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" id="btnStartGame">
+        ⚾ 開始新比賽（共 9 局）
+      </button>
+    </main>
+
+    <!-- 2. 遊戲進行畫面 -->
+    <section id="gameScreen" class="card hidden">
+      <div class="difficulty-badge" id="difficultyBadge">前 5 局：基礎整十百分比</div>
+
+      <!-- 棒球場壘包與出局狀態 -->
+      <div class="field-panel">
+        <div class="diamond-wrap" id="diamondSvgWrap" aria-hidden="true"></div>
+        <div class="situation-info">
+          <div class="outs-row">
+            <div class="out-dots" id="outDotsWrap" aria-label="出局數燈號"></div>
+            <span class="outs-text" id="outsText">0 出局</span>
+          </div>
+          <div class="bases-text" id="basesText">壘上無人</div>
+          <div class="situation-desc" id="situationDesc">情境載入中...</div>
+        </div>
+      </div>
+
+      <p style="font-weight: 800; margin-bottom: 10px;">請選擇本局戰術（先算期望值再出手）：</p>
+
+      <!-- 三張戰術大卡片 -->
+      <div class="tactics-list" id="tacticsContainer"></div>
+
+      <!-- 結果揭曉與期望值講解區 -->
+      <div id="resultContainer" class="hidden"></div>
+    </section>
+
+    <!-- 3. 結算畫面 -->
+    <section id="summaryScreen" class="card hidden">
+      <div class="summary-banner">
+        <div class="summary-outcome" id="summaryOutcome">比賽結束</div>
+        <div style="font-size: 1.25rem; font-weight: 800;" id="summaryScoreLine">我方 0 分 ： 對手 0 分</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">實際總得分（逐局加總）</div>
+          <div class="stat-val" id="summaryActualScore">0 分</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">9 局累積期望值</div>
+          <div class="stat-val" id="summaryTotalEv">0.00 分</div>
+        </div>
+      </div>
+
+      <div class="luck-note" id="luckExplanation"></div>
+
+      <p style="font-weight: 800; margin: 10px 0;" id="optimalCountText"></p>
+
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+        <button type="button" class="btn btn-primary btn-block" id="btnCopyResult">📋 複製戰績分享</button>
+        <div class="manual-copy-box" id="manualCopyBox">
+          <p style="font-weight: 700; margin-bottom: 4px;">請長按或全選下方文字手動複製：</p>
+          <textarea id="manualCopyText" readonly></textarea>
+        </div>
+        <button type="button" class="btn btn-outline btn-block" id="btnPlayAgain">🔄 再來一場（不重複題組）</button>
+      </div>
+
+      <h2 style="font-size: 1.2rem; margin: 14px 0 10px;">📊 逐局戰術與期望值排名回顧</h2>
+      <div id="reviewListContainer"></div>
+    </section>
+  </div>
+
+  <!-- 規則與教學說明彈窗 -->
+  <div id="rulesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal-content">
+      <h2 id="rulesTitle">📖 規則說明與期望值教學</h2>
+
+      <h3>1. 比賽規則與結束條件</h3>
+      <ul>
+        <li>開局時對手分數為隨機 <strong>3～6 分</strong>，全程顯示在頂部記分板。</li>
+        <li>一場比賽固定 <strong>9 局</strong>，每局你必須從 3 個戰術中選 1 個。</li>
+        <li>第 9 局結束後自動結算：<strong>我方總分 ＞ 對手總分</strong>為「勝」，<strong>＜ 對手總分</strong>為「敗」，<strong>相等</strong>為「和局」。</li>
+      </ul>
+
+      <h3>2. 兩段難度設計</h3>
+      <ul>
+        <li><strong>前 5 局（第 1～5 局）</strong>：成功率皆為整十百分比（如 60%、70%），適合心算練習。</li>
+        <li><strong>後 4 局（第 6～9 局）</strong>：出現 25%～85% 等需要仔細計算的數字，且部分高風險戰術失敗時會<strong>倒扣 1 分</strong>（得 -1 分）。</li>
+      </ul>
+
+      <h3>3. 什麼是「期望值」？怎麼算？</h3>
+      <p>期望值代表「如果同樣的戰術重複執行很多次，平均每一局能得到幾分」。計算公式：</p>
+      <div class="example-box">
+        <strong>期望值 ＝ 成功率 × 成功得分 ＋ 失敗率 × 失敗得分</strong>
+        <p style="margin-top: 6px;">
+          <strong>範例一（失敗得 0 分）：</strong><br />
+          短打成功率 70%（0.7），成功得 1 分；失敗率 30%（0.3），失敗得 0 分。<br />
+          期望值 ＝ 0.7 × 1 ＋ 0.3 × 0 ＝ <strong>0.70 分</strong>
+        </p>
+        <p style="margin-top: 8px;">
+          <strong>範例二（失敗扣 1 分）：</strong><br />
+          雙盜壘成功率 65%（0.65），成功得 2 分；失敗率 35%（0.35），失敗得 -1 分。<br />
+          期望值 ＝ 0.65 × 2 ＋ 0.35 × (-1) ＝ 1.30 － 0.35 ＝ <strong>0.95 分</strong>
+        </p>
+      </div>
+
+      <h3>4. 進階思考：第 8～9 局落後時</h3>
+      <p>
+        「期望值最高」代表長期平均得分最高；但在<strong>第 8～9 局落後</strong>時，若高期望值戰術只能得 1 分（仍無法追平），此時選擇成功率較低、但能一棒追平或超前的長打，<strong>單場贏球機率</strong>反而更高！
+      </p>
+
+      <button type="button" class="btn btn-primary btn-block" id="btnCloseRules" style="margin-top: 14px;">我懂了，回到球場</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 題庫資料陣列（QUESTION_BANK）：老師可直接在此增刪或修改題目
+    // =========================================================================
+    const QUESTION_BANK = [
+      // --- 前 5 局題組（11 題，成功率皆為整十百分比，每題三選項期望值互不相等） ---
+      {
+        id: "Q01",
+        inningRange: [1, 5],
+        bases: [false, true, true],
+        outs: 0,
+        situation: "對方先發投手開局控球略顯不穩，輪到中心打線打擊。",
+        options: [
+          { name: "強迫取分短打", successRate: 70, successScore: 1, failScore: 0, failDesc: "點成小飛球遭接殺，跑者回壘" },
+          { name: "外野高飛犧牲打", successRate: 80, successScore: 1, failScore: 0, failDesc: "擊成內野滾地球，跑者無法推進" },
+          { name: "中心打線強攻", successRate: 30, successScore: 2, failScore: 0, failDesc: "揮棒落空遭到三振" }
+        ]
+      },
+      {
+        id: "Q02",
+        inningRange: [1, 5],
+        bases: [true, true, false],
+        outs: 1,
+        situation: "壘上兩位跑者腳程都很快，對方內野守備站位趨前。",
+        options: [
+          { name: "雙盜壘戰術", successRate: 40, successScore: 2, failScore: 0, failDesc: "捕手精準傳球阻殺出局" },
+          { name: "推打穿過防線", successRate: 50, successScore: 1, failScore: 0, failDesc: "擊成外野飛球遭接殺" },
+          { name: "全力拉打長打", successRate: 30, successScore: 3, failScore: 0, failDesc: "打成界外飛球遭接殺" }
+        ]
+      },
+      {
+        id: "Q03",
+        inningRange: [1, 5],
+        bases: [false, false, true],
+        outs: 1,
+        situation: "三壘跑者離壘距離很大，對方投捕搭檔顯得有些緊張。",
+        options: [
+          { name: "安全觸擊搶分", successRate: 90, successScore: 1, failScore: 0, failDesc: "觸擊滾出界外，進攻無功而返" },
+          { name: "等待保送擠壘", successRate: 40, successScore: 2, failScore: 0, failDesc: "好球帶邊緣遭判三振" },
+          { name: "積極揮擊大棒", successRate: 30, successScore: 2, failScore: 0, failDesc: "擊成內野高飛必死球" }
+        ]
+      },
+      {
+        id: "Q04",
+        inningRange: [1, 5],
+        bases: [true, true, true],
+        outs: 0,
+        situation: "攻佔滿壘的大好機會，對方投手已經連投三個壞球。",
+        options: [
+          { name: "耐心選球等保送", successRate: 70, successScore: 2, failScore: 0, failDesc: "對手搶回好球數後擊成滾地出局" },
+          { name: "平飛球串聯安打", successRate: 50, successScore: 3, failScore: 0, failDesc: "平飛球正中游擊手套" },
+          { name: "鎖定紅中拚滿貫", successRate: 30, successScore: 4, failScore: 0, failDesc: "用力過猛揮棒落空三振" }
+        ]
+      },
+      {
+        id: "Q05",
+        inningRange: [1, 5],
+        bases: [true, false, false],
+        outs: 0,
+        situation: "首名打者順利上壘，接下來輪到戰術執行力極佳的二棒。",
+        options: [
+          { name: "犧牲觸擊推進", successRate: 70, successScore: 1, failScore: 0, failDesc: "點成投手正面飛球遭接殺" },
+          { name: "打帶跑戰術", successRate: 50, successScore: 2, failScore: 0, failDesc: "未擊中球，跑者遭阻殺出局" },
+          { name: "盜壘後等長打", successRate: 40, successScore: 2, failScore: 0, failDesc: "起跑慢半拍在二壘前出局" }
+        ]
+      },
+      {
+        id: "Q06",
+        inningRange: [1, 5],
+        bases: [false, true, false],
+        outs: 2,
+        situation: "兩出局得點圈有人，對方三壘手守備位置明顯退得很深。",
+        options: [
+          { name: "巧打找洞穿出", successRate: 60, successScore: 1, failScore: 0, failDesc: "二壘手美技攔截傳一壘刺殺" },
+          { name: "狙擊偏高直球", successRate: 40, successScore: 2, failScore: 0, failDesc: "擦棒被捕遭到三振" },
+          { name: "突襲短打賭內野", successRate: 50, successScore: 1, failScore: 0, failDesc: "球滾得太慢被捕手快傳刺殺" }
+        ]
+      },
+      {
+        id: "Q07",
+        inningRange: [1, 5],
+        bases: [true, false, true],
+        outs: 1,
+        situation: "一、三壘有人的經典進攻局面，對方教練喊暫停穩定投手。",
+        options: [
+          { name: "延遲盜壘騙傳球", successRate: 60, successScore: 2, failScore: 0, failDesc: "對方內野識破假動作夾殺跑者" },
+          { name: "內野滾地換分數", successRate: 80, successScore: 1, failScore: 0, failDesc: "打成強勁平飛球遭雙殺" },
+          { name: "拉打全壘打攻勢", successRate: 30, successScore: 3, failScore: 0, failDesc: "外野警戒區前遭接殺" }
+        ]
+      },
+      {
+        id: "Q08",
+        inningRange: [1, 5],
+        bases: [false, true, true],
+        outs: 2,
+        situation: "兩出局二、三壘有人，只要一支安打就能帶動整局士氣。",
+        options: [
+          { name: "代打左打部隊", successRate: 50, successScore: 2, failScore: 0, failDesc: "遭內角滑球吊中三振" },
+          { name: "中外野平飛安打", successRate: 60, successScore: 2, failScore: 0, failDesc: "中外野手飛撲美技接殺" },
+          { name: "全力揮擊拚三分砲", successRate: 30, successScore: 3, failScore: 0, failDesc: "高飛球在全壘打牆前被接殺" }
+        ]
+      },
+      {
+        id: "Q09",
+        inningRange: [1, 5],
+        bases: [true, true, false],
+        outs: 0,
+        situation: "無人出局攻佔一、二壘，對手外野手站位偏向左外野。",
+        options: [
+          { name: "觸擊推進成二三壘", successRate: 80, successScore: 1, failScore: 0, failDesc: "點成三壘方向雙殺打" },
+          { name: "反方向推打安打", successRate: 60, successScore: 2, failScore: 0, failDesc: "一壘手反應迅速接殺平飛球" },
+          { name: "強攻三壘邊線長打", successRate: 30, successScore: 3, failScore: 0, failDesc: "界外球後遭到變化球三振" }
+        ]
+      },
+      {
+        id: "Q10",
+        inningRange: [1, 5],
+        bases: [true, true, true],
+        outs: 2,
+        situation: "兩出局滿壘，球數來到兩好三壞滿球數，跑者全速起跑！",
+        options: [
+          { name: "鎖定第一球直球", successRate: 50, successScore: 2, failScore: 0, failDesc: "擊成游擊滾地球封殺二壘" },
+          { name: "纏鬥消耗投手球數", successRate: 40, successScore: 2, failScore: 0, failDesc: "揮棒過半遭主審判三振" },
+          { name: "清壘二壘安打攻勢", successRate: 40, successScore: 3, failScore: 0, failDesc: "右外野手精準判斷接殺出局" }
+        ]
+      },
+      {
+        id: "Q11",
+        inningRange: [1, 5],
+        bases: [false, false, false],
+        outs: 0,
+        situation: "新的一局開始，我方開路先鋒站上打擊區準備帶動攻勢。",
+        options: [
+          { name: "精準選球上壘開攻", successRate: 70, successScore: 1, failScore: 0, failDesc: "好球帶邊緣遭判站著不動三振" },
+          { name: "首局首打席全壘打", successRate: 30, successScore: 2, failScore: 0, failDesc: "深遠飛球遭外野手接殺" },
+          { name: "突襲短打點向三壘", successRate: 50, successScore: 1, failScore: 0, failDesc: "三壘手徒手接球快傳刺殺" }
+        ]
+      },
+
+      // --- 後 4 局題組（9 題，含 25%~85% 進階計算，其中 Q14/Q17/Q20 含失敗扣 1 分情境） ---
+      {
+        id: "Q12",
+        inningRange: [6, 9],
+        bases: [false, true, true],
+        outs: 1,
+        situation: "比賽進入後半段，對方換上球速超過 150 公里的火球中繼投手。",
+        options: [
+          { name: "強迫取分戰術", successRate: 65, successScore: 1, failScore: 0, failDesc: "火球太快點成捕手後方飛球接殺" },
+          { name: "高飛球送回三壘", successRate: 75, successScore: 1, failScore: 0, failDesc: "擊成內野淺飛球無法推進" },
+          { name: "代打強攻清壘", successRate: 45, successScore: 2, failScore: 0, failDesc: "跟不上球速揮棒落空三振" }
+        ]
+      },
+      {
+        id: "Q13",
+        inningRange: [6, 9],
+        bases: [true, true, true],
+        outs: 1,
+        situation: "一人出局滿壘，對方投手連續出現兩顆偏離好球帶的壞球。",
+        options: [
+          { name: "選球擠回一分", successRate: 55, successScore: 2, failScore: 0, failDesc: "對手連搶好球數後擊成內野飛球" },
+          { name: "順勢推打穿越內野", successRate: 45, successScore: 3, failScore: 0, failDesc: "擊成二壘方向雙殺打結束攻勢" },
+          { name: "鎖定失投拚滿貫砲", successRate: 25, successScore: 4, failScore: 0, failDesc: "大棒揮空遭到三振" }
+        ]
+      },
+      {
+        id: "Q14",
+        inningRange: [6, 9],
+        bases: [true, false, true],
+        outs: 1,
+        situation: "關鍵一、三壘有人局面，全場觀眾屏息以待總教練暗號。",
+        options: [
+          { name: "雙盜壘強攻本壘", successRate: 65, successScore: 2, failScore: -1, failDesc: "遭夾殺且重挫全隊氣勢扣 1 分" },
+          { name: "穩健護送三壘得分", successRate: 85, successScore: 1, failScore: 0, failDesc: "內野手趨前傳本壘封殺跑者" },
+          { name: "強迫揮擊賭長打", successRate: 45, successScore: 3, failScore: -1, failDesc: "擊成雙殺瓦解攻勢扣 1 分" }
+        ]
+      },
+      {
+        id: "Q15",
+        inningRange: [6, 9],
+        bases: [false, true, false],
+        outs: 1,
+        situation: "得點圈二壘有人，對方外野手整體向前移動防止短程安打。",
+        options: [
+          { name: "犧牲短打護送三壘", successRate: 75, successScore: 1, failScore: 0, failDesc: "點成三壘方向小飛球接殺" },
+          { name: "反方向滾地推進", successRate: 65, successScore: 1, failScore: 0, failDesc: "二壘手攔截後看住跑者傳一壘" },
+          { name: "拉打外野深遠安打", successRate: 45, successScore: 2, failScore: 0, failDesc: "界外飛球遭一壘手接殺" }
+        ]
+      },
+      {
+        id: "Q16",
+        inningRange: [6, 9],
+        bases: [true, true, false],
+        outs: 2,
+        situation: "兩出局一、二壘有人，板凳席還有一位長打率極高的代打王牌。",
+        options: [
+          { name: "啟用代打強打者", successRate: 45, successScore: 2, failScore: 0, failDesc: "遭犀利指叉球引誘揮空三振" },
+          { name: "狙擊變化球三分砲", successRate: 35, successScore: 3, failScore: 0, failDesc: "擊成左外野警戒區飛球接殺" },
+          { name: "短打偷點拚內野安打", successRate: 65, successScore: 1, failScore: 0, failDesc: "投手下丘快傳一壘刺殺" }
+        ]
+      },
+      {
+        id: "Q17",
+        inningRange: [6, 9],
+        bases: [false, true, true],
+        outs: 2,
+        situation: "對手換上側投專剋右打者，壘上跑者蓄勢待發準備衝回本壘。",
+        options: [
+          { name: "強攻低球拚清壘", successRate: 75, successScore: 2, failScore: -1, failDesc: "跑壘判斷失誤遭觸殺扣 1 分" },
+          { name: "全力對決中心打者", successRate: 55, successScore: 2, failScore: 0, failDesc: "擊成游擊上方高飛球接殺" },
+          { name: "冒險雙盜壘搶本壘", successRate: 45, successScore: 3, failScore: -1, failDesc: "在本壘前遭觸殺失勢扣 1 分" }
+        ]
+      },
+      {
+        id: "Q18",
+        inningRange: [6, 9],
+        bases: [true, false, false],
+        outs: 2,
+        situation: "兩出局一壘有人，一壘跑者是全隊盜壘成功率最高的快腿。",
+        options: [
+          { name: "盜上二壘再等安打", successRate: 55, successScore: 1, failScore: 0, failDesc: "捕手長傳二壘精準阻殺" },
+          { name: "打帶跑戰術拚長打", successRate: 35, successScore: 2, failScore: 0, failDesc: "平飛球遭二壘手直接接殺" },
+          { name: "纏鬥選球延續攻勢", successRate: 65, successScore: 1, failScore: 0, failDesc: "滿球數後擊成內野滾地出局" }
+        ]
+      },
+      {
+        id: "Q19",
+        inningRange: [6, 9],
+        bases: [true, true, true],
+        outs: 2,
+        situation: "兩出局滿壘最高張力時刻，對方投手顯得體力下滑、頻頻擦汗。",
+        options: [
+          { name: "選球等投手控球不穩", successRate: 65, successScore: 2, failScore: 0, failDesc: "對手投出內角好球三振打者" },
+          { name: "鎖定內角直球拉打", successRate: 35, successScore: 3, failScore: 0, failDesc: "打成三壘邊線強勁滾地封殺" },
+          { name: "全力揮擊拚滿貫全壘打", successRate: 25, successScore: 4, failScore: 0, failDesc: "揮棒落空遭到三振" }
+        ]
+      },
+      {
+        id: "Q20",
+        inningRange: [6, 9],
+        bases: [false, false, true],
+        outs: 1,
+        situation: "三壘有人一人出局，教練團正在評估保守取分或高風險奇襲。",
+        options: [
+          { name: "自殺式強迫取分", successRate: 55, successScore: 2, failScore: -1, failDesc: "點成小飛球遭雙殺扣 1 分" },
+          { name: "高飛犧牲打護送本壘", successRate: 85, successScore: 1, failScore: 0, failDesc: "擊成內野滾地球三壘跑者受阻" },
+          { name: "冒險盜本壘奇襲", successRate: 35, successScore: 3, failScore: -1, failDesc: "投手快速投本壘觸殺出局扣 1 分" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 隱藏測試模式解析（?test=late-trailing 或 ?test=fail-score）
+    // =========================================================================
+    function getActiveTestMode() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var mode = params.get("test");
+        if (mode === "late-trailing" || mode === "fail-score") {
+          return mode;
+        }
+      } catch (e) {
+        // 忽略網址解析異常
+      }
+      return null;
+    }
+
+    var ACTIVE_TEST_MODE = getActiveTestMode();
+
+    // =========================================================================
+    // 全域錯誤監聽（確保任何意外都顯示清楚提示，絕不白畫面）
+    // =========================================================================
+    function showFatalError(msg) {
+      var banner = document.getElementById("errorBanner");
+      if (banner) {
+        banner.style.display = "block";
+        banner.textContent = "⚠️ 系統發生異常：" + msg + "（請重新整理頁面再試一次）";
+      }
+    }
+
+    window.addEventListener("error", function (e) {
+      showFatalError(e.message || "未知腳本錯誤");
+    });
+
+    window.addEventListener("unhandledrejection", function (e) {
+      showFatalError((e.reason && e.reason.message) || "非同步操作異常");
+    });
+
+    // =========================================================================
+    // 安全 localStorage 存取（無痕或受限環境靜默降級為記憶體儲存）
+    // =========================================================================
+    var memoryStorage = {};
+    var STORAGE_KEYS = {
+      BEST_SCORE: "baseball_coach_best_score_v4",
+      GAMES_PLAYED: "baseball_coach_games_played_v4",
+      USED_IDS: "baseball_coach_used_ids_v4",
+      THEME: "baseball_coach_theme_v4"
+    };
+
+    function safeGetStorage(key, fallback) {
+      try {
+        var val = window.localStorage.getItem(key);
+        return val !== null ? val : (key in memoryStorage ? memoryStorage[key] : fallback);
+      } catch (err) {
+        return key in memoryStorage ? memoryStorage[key] : fallback;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      memoryStorage[key] = value;
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (err) {
+        // 靜默降級，不中斷遊戲
+      }
+    }
+
+    // =========================================================================
+    // 期望值計算與單一真實資料來源
+    // =========================================================================
+    function calcOptionEV(opt) {
+      var pSuccess = opt.successRate / 100;
+      var pFail = (100 - opt.successRate) / 100;
+      var failPts = typeof opt.failScore === "number" ? opt.failScore : 0;
+      var raw = pSuccess * opt.successScore + pFail * failPts;
+      return Math.round(raw * 100) / 100;
+    }
+
+    function formatSignedPoints(pts) {
+      if (pts > 0) return "+" + pts + " 分";
+      if (pts < 0) return pts + " 分";
+      return "0 分";
+    }
+
+    function formatEVFormula(opt) {
+      var failPts = typeof opt.failScore === "number" ? opt.failScore : 0;
+      var ev = calcOptionEV(opt).toFixed(2);
+      if (failPts === 0) {
+        return "期望值 ＝ " + opt.successRate + "% × " + opt.successScore + " 分 ＋ " + (100 - opt.successRate) + "% × 0 分 ＝ " + ev + " 分";
+      }
+      var part1 = ((opt.successRate / 100) * opt.successScore).toFixed(2);
+      var part2 = Math.abs(((100 - opt.successRate) / 100) * failPts).toFixed(2);
+      return "期望值 ＝ " + opt.successRate + "% × " + opt.successScore + " 分 ＋ " + (100 - opt.successRate) + "% × (" + failPts + ") 分 ＝ " + part1 + " － " + part2 + " ＝ " + ev + " 分";
+    }
+
+    // =========================================================================
+    // 遊戲狀態管理（所有分數皆由 history 單一來源計算）
+    // =========================================================================
+    var gameState = {
+      oppScore: 4,
+      currentInningIndex: 0, // 0 ~ 8 代表第 1 ~ 9 局
+      questions: [],
+      history: [],
+      autoNextTimer: null,
+      isTestRun: false
+    };
+
+    function getTotalScore() {
+      return gameState.history.reduce(function (sum, item) {
+        return sum + item.earnedPoints;
+      }, 0);
+    }
+
+    function getTotalExpectedValue() {
+      var sum = gameState.history.reduce(function (acc, item) {
+        return acc + item.chosenEV;
+      }, 0);
+      return Math.round(sum * 100) / 100;
+    }
+
+    function shuffleArray(arr) {
+      var copy = arr.slice();
+      for (var i = copy.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
+      }
+      return copy;
+    }
+
+    // 不放回抽題（連續兩場 18 局不重複）
+    function drawNineQuestions(recordUsage) {
+      var usedIds = [];
+      try {
+        usedIds = JSON.parse(safeGetStorage(STORAGE_KEYS.USED_IDS, "[]"));
+        if (!Array.isArray(usedIds)) usedIds = [];
+      } catch (e) {
+        usedIds = [];
+      }
+
+      var poolFront = QUESTION_BANK.filter(function (q) {
+        return q.inningRange[0] === 1 && q.inningRange[1] === 5;
+      });
+      var poolBack = QUESTION_BANK.filter(function (q) {
+        return q.inningRange[0] === 6 && q.inningRange[1] === 9;
+      });
+
+      function pickFromPool(pool, count) {
+        var unused = pool.filter(function (q) {
+          return usedIds.indexOf(q.id) === -1;
+        });
+        var selected = shuffleArray(unused).slice(0, count);
+        if (selected.length < count) {
+          var alreadyPickedIds = selected.map(function (q) { return q.id; });
+          var remainder = shuffleArray(pool.filter(function (q) {
+            return alreadyPickedIds.indexOf(q.id) === -1;
+          }));
+          selected = selected.concat(remainder.slice(0, count - selected.length));
+        }
+        return selected;
+      }
+
+      var front5 = pickFromPool(poolFront, 5);
+      var back4 = pickFromPool(poolBack, 4);
+      var combined = front5.concat(back4);
+
+      if (recordUsage) {
+        var newUsedIds = combined.map(function (q) { return q.id; });
+        safeSetStorage(STORAGE_KEYS.USED_IDS, JSON.stringify(newUsedIds));
+      }
+
+      return combined;
+    }
+
+    // =========================================================================
+    // 畫面渲染輔助函式
+    // =========================================================================
+    function updateScoreboardUI() {
+      var myScore = getTotalScore();
+      var oppScore = gameState.oppScore;
+      var inningNum = Math.min(gameState.currentInningIndex + 1, 9);
+
+      document.getElementById("inningIndicator").textContent = "第 " + inningNum + " / 9 局";
+      document.getElementById("myScoreDisplay").textContent = myScore;
+      document.getElementById("oppScoreDisplay").textContent = oppScore;
+
+      var diffTag = document.getElementById("scoreDiffDisplay");
+      if (myScore > oppScore) {
+        diffTag.textContent = "目前領先 " + (myScore - oppScore) + " 分";
+      } else if (myScore < oppScore) {
+        diffTag.textContent = "目前落後 " + (oppScore - myScore) + " 分";
+      } else {
+        diffTag.textContent = "目前雙方平手";
+      }
+    }
+
+    function getDynamicScorePhrase(myScore, oppScore) {
+      if (myScore < oppScore) {
+        return "目前我方落後 " + (oppScore - myScore) + " 分（還差 " + (oppScore - myScore) + " 分追平）";
+      } else if (myScore > oppScore) {
+        return "目前我方領先 " + (myScore - oppScore) + " 分";
+      } else {
+        return "目前雙方平手";
+      }
+    }
+
+    function getBasesLabel(bases) {
+      var names = [];
+      if (bases[0]) names.push("一壘");
+      if (bases[1]) names.push("二壘");
+      if (bases[2]) names.push("三壘");
+      if (names.length === 0) return "壘上無人";
+      if (names.length === 3) return "滿壘（一、二、三壘有人）";
+      return names.join("、") + "有人";
+    }
+
+    function renderDiamondSVG(bases) {
+      var b1 = bases[0] ? "var(--base-on)" : "var(--base-off)";
+      var b2 = bases[1] ? "var(--base-on)" : "var(--base-off)";
+      var b3 = bases[2] ? "var(--base-on)" : "var(--base-off)";
+      return (
+        '<svg width="104" height="104" viewBox="0 0 100 100" role="img" aria-label="壘包狀態圖">' +
+        '<rect x="4" y="4" width="92" height="92" rx="14" fill="var(--field-grass)" />' +
+        '<polygon points="50,18 82,50 50,82 18,50" fill="none" stroke="var(--field-dirt)" stroke-width="5" />' +
+        '<rect x="43" y="11" width="14" height="14" transform="rotate(45 50 18)" fill="' + b2 + '" stroke="#0f172a" stroke-width="1.5" />' +
+        '<rect x="75" y="43" width="14" height="14" transform="rotate(45 82 50)" fill="' + b1 + '" stroke="#0f172a" stroke-width="1.5" />' +
+        '<rect x="11" y="43" width="14" height="14" transform="rotate(45 18 50)" fill="' + b3 + '" stroke="#0f172a" stroke-width="1.5" />' +
+        '<polygon points="45,78 55,78 55,83 50,88 45,83" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" />' +
+        '</svg>'
+      );
+    }
+
+    function renderOutDots(outs) {
+      var html = "";
+      for (var i = 0; i < 3; i++) {
+        html += '<span class="out-dot' + (i < outs ? " active" : "") + '"></span>';
+      }
+      return html;
+    }
+
+    // =========================================================================
+    // 開始新遊戲（支援正常模式與隱藏測試模式）
+    // =========================================================================
+    function startNewGame(overrideTestMode) {
+      if (gameState.autoNextTimer) {
+        clearTimeout(gameState.autoNextTimer);
+        gameState.autoNextTimer = null;
+      }
+
+      var mode = typeof overrideTestMode !== "undefined" ? overrideTestMode : null;
+      gameState.isTestRun = Boolean(mode);
+
+      var testBanner = document.getElementById("testModeBanner");
+      if (mode === "late-trailing") {
+        testBanner.style.display = "block";
+        testBanner.textContent = "🧪 隱藏測試模式（?test=late-trailing）：直接從第 9 局、我方落後 1 分開始（4：5）";
+      } else if (mode === "fail-score") {
+        testBanner.style.display = "block";
+        testBanner.textContent = "🧪 隱藏測試模式（?test=fail-score）：第 1 局為失敗扣 1 分情境，且強制判定失敗";
+      } else {
+        testBanner.style.display = "none";
+      }
+
+      if (mode === "late-trailing") {
+        // 第 9 局落後 1 分：對手 5 分，前 8 局預先建立 4 分紀錄以確保逐局加總與結算一致
+        gameState.oppScore = 5;
+        gameState.questions = drawNineQuestions(false);
+        var targetQ16 = QUESTION_BANK.filter(function (q) { return q.id === "Q16"; })[0];
+        gameState.questions[8] = targetQ16;
+        gameState.history = [];
+
+        var presetRuns = [1, 1, 1, 1, 0, 0, 0, 0]; // 前 8 局共得 4 分
+        for (var i = 0; i < 8; i++) {
+          var pq = gameState.questions[i];
+          var ranked = pq.options
+            .map(function (opt, idx) {
+              return {
+                index: idx,
+                name: opt.name,
+                successRate: opt.successRate,
+                successScore: opt.successScore,
+                failScore: typeof opt.failScore === "number" ? opt.failScore : 0,
+                ev: calcOptionEV(opt)
+              };
+            })
+            .sort(function (a, b) { return b.ev - a.ev; });
+          var bestIdx = ranked[0].index;
+          var pts = presetRuns[i];
+          gameState.history.push({
+            inning: i + 1,
+            question: pq,
+            chosenIndex: bestIdx,
+            isSuccess: pts > 0,
+            earnedPoints: pts,
+            chosenEV: ranked[0].ev,
+            rankedOptions: ranked,
+            scoreBefore: presetRuns.slice(0, i).reduce(function (a, b) { return a + b; }, 0),
+            isSimulatedPrior: true
+          });
+        }
+        gameState.currentInningIndex = 8; // 直接進入第 9 局
+      } else if (mode === "fail-score") {
+        // 第 1 局強制為負 failScore 題目且結果必失敗
+        gameState.oppScore = 4;
+        gameState.currentInningIndex = 0;
+        gameState.questions = drawNineQuestions(false);
+        gameState.questions[0] = {
+          id: "TEST_FAIL",
+          inningRange: [6, 9],
+          bases: [true, false, true],
+          outs: 1,
+          situation: "關鍵一、三壘有人局面，高風險奇襲戰術一旦失敗將直接失誤扣分。",
+          options: [
+            { name: "雙盜壘強攻本壘", successRate: 65, successScore: 2, failScore: -1, failDesc: "遭夾殺且重挫全隊氣勢扣 1 分" },
+            { name: "強迫取分冒險觸擊", successRate: 75, successScore: 1, failScore: -1, failDesc: "點成小飛球遭雙殺扣 1 分" },
+            { name: "強迫揮擊賭長打", successRate: 45, successScore: 3, failScore: -1, failDesc: "擊成雙殺瓦解攻勢扣 1 分" }
+          ]
+        };
+        gameState.history = [];
+      } else {
+        // 正常 9 局比賽
+        gameState.oppScore = Math.floor(Math.random() * 4) + 3; // 3 ~ 6 分
+        gameState.currentInningIndex = 0;
+        gameState.questions = drawNineQuestions(true);
+        gameState.history = [];
+      }
+
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("summaryScreen").classList.add("hidden");
+      document.getElementById("scoreboardSection").classList.remove("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+
+      renderCurrentInning();
+    }
+
+    function renderCurrentInning() {
+      var idx = gameState.currentInningIndex;
+      var inningNum = idx + 1;
+      var q = gameState.questions[idx];
+      var currentScore = getTotalScore();
+
+      updateScoreboardUI();
+
+      // 清除上一局結果訊息
+      var resultContainer = document.getElementById("resultContainer");
+      resultContainer.innerHTML = "";
+      resultContainer.classList.add("hidden");
+
+      // 難度標籤
+      var diffBadge = document.getElementById("difficultyBadge");
+      if (inningNum <= 5 && q.id !== "TEST_FAIL") {
+        diffBadge.textContent = "第 " + inningNum + " 局（前 5 局：整十百分比基礎題）";
+      } else {
+        diffBadge.textContent = "第 " + inningNum + " 局（後 4 局：進階百分比與高風險計分）";
+      }
+
+      // 壘包圖與出局數（與題目資料同源）
+      document.getElementById("diamondSvgWrap").innerHTML = renderDiamondSVG(q.bases);
+      document.getElementById("outDotsWrap").innerHTML = renderOutDots(q.outs);
+      document.getElementById("outsText").textContent = q.outs + " 出局";
+      document.getElementById("basesText").textContent = getBasesLabel(q.bases);
+
+      // 動態組合即時比分差與情境描述
+      var dynamicScoreText = getDynamicScorePhrase(currentScore, gameState.oppScore);
+      document.getElementById("situationDesc").innerHTML =
+        "<strong>" + dynamicScoreText + "。</strong>" + q.situation;
+
+      // 渲染三張戰術大卡片
+      var tacticsContainer = document.getElementById("tacticsContainer");
+      tacticsContainer.innerHTML = "";
+
+      q.options.forEach(function (opt, optIdx) {
+        var failRate = 100 - opt.successRate;
+        var failPts = typeof opt.failScore === "number" ? opt.failScore : 0;
+        var isPenalty = failPts < 0;
+
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tactic-card";
+        btn.innerHTML =
+          '<div class="tactic-header">' +
+            '<span class="tactic-name">' + (optIdx + 1) + ". " + opt.name + "</span>" +
+          "</div>" +
+          '<div class="tactic-metrics">' +
+            '<span class="metric-pill metric-rate">成功率 ' + opt.successRate + "%</span>" +
+            '<span class="metric-pill metric-win">成功得 ' + formatSignedPoints(opt.successScore) + "</span>" +
+          "</div>" +
+          '<div class="metric-fail' + (isPenalty ? " penalty" : "") + '">' +
+            "失敗率 " + failRate + "% ｜ 失敗時：" + opt.failDesc + "（得 " + failPts + " 分）" +
+          "</div>";
+
+        btn.addEventListener("click", function () {
+          handleTacticChoice(optIdx);
+        });
+
+        tacticsContainer.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 玩家做出選擇後的即時結算與教學回饋
+    // =========================================================================
+    function handleTacticChoice(chosenIdx) {
+      var idx = gameState.currentInningIndex;
+      var inningNum = idx + 1;
+      var q = gameState.questions[idx];
+      var chosenOpt = q.options[chosenIdx];
+      var scoreBefore = getTotalScore();
+
+      var cards = document.querySelectorAll("#tacticsContainer .tactic-card");
+      cards.forEach(function (card, i) {
+        card.disabled = true;
+        if (i === chosenIdx) {
+          card.classList.add("selected");
+        }
+      });
+
+      // 判定成功或失敗（若為 ?test=fail-score 第 1 局則強制判定失敗）
+      var isSuccess;
+      if (gameState.isTestRun && q.id === "TEST_FAIL" && idx === 0) {
+        isSuccess = false;
+      } else {
+        isSuccess = (Math.random() * 100) < chosenOpt.successRate;
+      }
+
+      var failPts = typeof chosenOpt.failScore === "number" ? chosenOpt.failScore : 0;
+      var earnedPoints = isSuccess ? chosenOpt.successScore : failPts;
+      var chosenEV = calcOptionEV(chosenOpt);
+
+      var rankedOptions = q.options
+        .map(function (opt, i) {
+          return {
+            index: i,
+            name: opt.name,
+            successRate: opt.successRate,
+            successScore: opt.successScore,
+            failScore: typeof opt.failScore === "number" ? opt.failScore : 0,
+            ev: calcOptionEV(opt)
+          };
+        })
+        .sort(function (a, b) {
+          return b.ev - a.ev;
+        });
+
+      var bestOption = rankedOptions[0];
+      var isBestEV = bestOption.index === chosenIdx;
+
+      gameState.history.push({
+        inning: inningNum,
+        question: q,
+        chosenIndex: chosenIdx,
+        isSuccess: isSuccess,
+        earnedPoints: earnedPoints,
+        chosenEV: chosenEV,
+        rankedOptions: rankedOptions,
+        scoreBefore: scoreBefore
+      });
+
+      updateScoreboardUI();
+
+      var outcomeTitle = isSuccess
+        ? "🎉 戰術成功！本局獲得 " + formatSignedPoints(earnedPoints)
+        : "⚾ 戰術失敗（" + chosenOpt.failDesc + "），本局得 " + earnedPoints + " 分";
+
+      var coachMsg = isBestEV
+        ? "✅ <strong>期望值判斷精準！</strong>「" + chosenOpt.name + "」正是本局<strong>期望值最高的調度</strong>（" + chosenEV.toFixed(2) + " 分）。"
+        : "💡 <strong>這球這樣算會更好！</strong>你選的「" + chosenOpt.name + "」期望值為 " + chosenEV.toFixed(2) + " 分；若改選「<strong>" + bestOption.name + "</strong>」，期望值可達 <strong>" + bestOption.ev.toFixed(2) + " 分</strong>，長期平均得分更高喔！";
+
+      // 第 8～9 局落後時的「期望值最佳 vs 贏球機率最佳」動態教學提醒
+      var lateInningTipHtml = "";
+      if (inningNum >= 8 && scoreBefore < gameState.oppScore) {
+        var deficit = gameState.oppScore - scoreBefore;
+        var winProbSorted = rankedOptions.slice().sort(function (a, b) {
+          var aWinProb = a.successScore > deficit ? a.successRate : 0;
+          var bWinProb = b.successScore > deficit ? b.successRate : 0;
+          if (bWinProb !== aWinProb) return bWinProb - aWinProb;
+          return b.ev - a.ev;
+        });
+        var bestWinOpt = winProbSorted[0];
+        var bestWinProb = bestWinOpt.successScore > deficit ? bestWinOpt.successRate : 0;
+        var bestEvWinProb = bestOption.successScore > deficit ? bestOption.successRate : 0;
+
+        var comparisonDetail = "";
+        if (bestWinOpt.index !== bestOption.index && bestWinProb > 0) {
+          comparisonDetail =
+            "以本局為例：「<strong>" + bestOption.name + "</strong>」期望值最高（" + bestOption.ev.toFixed(2) + " 分），但直接逆轉贏球機率為 <strong>" + bestEvWinProb + "%</strong>；而「<strong>" + bestWinOpt.name + "</strong>」雖然期望值較低（" + bestWinOpt.ev.toFixed(2) + " 分），卻擁有更高的直接逆轉贏球機率（<strong>" + bestWinProb + "%</strong>）！";
+        } else {
+          comparisonDetail =
+            "「期望值最高」代表長期打很多場的平均得分最多；但在最後兩局落後 " + deficit + " 分時，若高期望值戰術只能得 1 分（仍無法追平），反而成功率較低、但能一棒追平或超前的長打戰術，才擁有更高的「<strong>這場比賽贏球機率</strong>」！";
+        }
+
+        lateInningTipHtml =
+          '<div class="late-inning-tip">' +
+          "🔥 <strong>第 " + inningNum + " 局落後 " + deficit + " 分的進階思考（期望值最佳 vs 贏球機率最佳）：</strong><br />" +
+          comparisonDetail +
+          "</div>";
+      }
+
+      var rankHtml = '<div class="rank-list"><strong>本局三戰術期望值排名：</strong>';
+      rankedOptions.forEach(function (item, rankIdx) {
+        var isUserPick = item.index === chosenIdx;
+        rankHtml +=
+          '<div class="rank-item">' +
+          "第 " + (rankIdx + 1) + " 名：<strong>" + item.name + "</strong> — 期望值 <strong>" + item.ev.toFixed(2) + " 分</strong>" +
+          (isUserPick ? " ◀ 你的選擇" : "") +
+          "</div>";
+      });
+      rankHtml += "</div>";
+
+      var resultContainer = document.getElementById("resultContainer");
+      resultContainer.classList.remove("hidden");
+
+      var actionHtml = "";
+      if (inningNum < 9) {
+        actionHtml =
+          '<button type="button" class="btn btn-primary btn-block" id="btnNextInning" style="margin-top: 12px;">' +
+          "前進第 " + (inningNum + 1) + " 局 ➔" +
+          "</button>";
+      } else {
+        actionHtml =
+          '<div class="auto-next-bar" id="autoFinishBanner">' +
+          "🏁 9 局結束！即將自動進入最終結算（點此立即跳過等待）" +
+          '<div class="progress-track"><div class="progress-fill" id="finishProgressFill"></div></div>' +
+          "</div>";
+      }
+
+      resultContainer.innerHTML =
+        '<div class="result-box ' + (isSuccess ? "win" : "lose") + '">' +
+          '<div class="result-headline">' + outcomeTitle + "</div>" +
+          '<div class="ev-formula">' + formatEVFormula(chosenOpt) + "</div>" +
+          '<div class="coach-feedback">' + coachMsg + "</div>" +
+          lateInningTipHtml +
+          rankHtml +
+          actionHtml +
+        "</div>";
+
+      if (inningNum < 9) {
+        document.getElementById("btnNextInning").addEventListener("click", function () {
+          gameState.currentInningIndex += 1;
+          renderCurrentInning();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      } else {
+        setTimeout(function () {
+          var fill = document.getElementById("finishProgressFill");
+          if (fill) fill.style.width = "0%";
+        }, 30);
+
+        gameState.autoNextTimer = setTimeout(function () {
+          showSummaryScreen();
+        }, 2500);
+
+        document.getElementById("autoFinishBanner").addEventListener("click", function () {
+          if (gameState.autoNextTimer) {
+            clearTimeout(gameState.autoNextTimer);
+            gameState.autoNextTimer = null;
+          }
+          showSummaryScreen();
+        });
+      }
+    }
+
+    // =========================================================================
+    // 第 9 局結束後自動進入結算畫面
+    // =========================================================================
+    function showSummaryScreen() {
+      var finalMyScore = getTotalScore();
+      var finalOppScore = gameState.oppScore;
+      var totalEV = getTotalExpectedValue();
+
+      // 非測試模式才寫入正式歷史紀錄
+      if (!gameState.isTestRun) {
+        var prevBest = parseInt(safeGetStorage(STORAGE_KEYS.BEST_SCORE, "0"), 10) || 0;
+        var prevGames = parseInt(safeGetStorage(STORAGE_KEYS.GAMES_PLAYED, "0"), 10) || 0;
+        var newBest = Math.max(prevBest, finalMyScore);
+        var newGames = prevGames + 1;
+
+        safeSetStorage(STORAGE_KEYS.BEST_SCORE, String(newBest));
+        safeSetStorage(STORAGE_KEYS.GAMES_PLAYED, String(newGames));
+        refreshHomeStats();
+      }
+
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("scoreboardSection").classList.add("hidden");
+      document.getElementById("summaryScreen").classList.remove("hidden");
+      document.getElementById("manualCopyBox").style.display = "none";
+
+      var outcomeEl = document.getElementById("summaryOutcome");
+      if (finalMyScore > finalOppScore) {
+        outcomeEl.textContent = "🏆 逆轉勝！恭喜總教練奪下勝利！";
+      } else if (finalMyScore < finalOppScore) {
+        outcomeEl.textContent = "💪 惜敗對手！再算準一點就能贏球！";
+      } else {
+        outcomeEl.textContent = "🤝 勢均力敵！雙方握手言和！";
+      }
+
+      document.getElementById("summaryScoreLine").textContent =
+        "我方 " + finalMyScore + " 分 ： 對手 " + finalOppScore + " 分";
+
+      document.getElementById("summaryActualScore").textContent = finalMyScore + " 分";
+      document.getElementById("summaryTotalEv").textContent = totalEV.toFixed(2) + " 分";
+
+      var luckDiff = Math.round((finalMyScore - totalEV) * 100) / 100;
+      var luckText = "";
+      if (luckDiff > 0) {
+        luckText =
+          "🎲 <strong>運氣與期望值解析：</strong>你這場實際拿下 <strong>" + finalMyScore + " 分</strong>，比累積期望值 <strong>" + totalEV.toFixed(2) + " 分</strong>多出 <strong>+" + luckDiff.toFixed(2) + " 分</strong>，代表今天手氣不錯！期望值是長期平均水準，短期比賽的差距正是棒球迷人的「運氣成分」。";
+      } else if (luckDiff < 0) {
+        luckText =
+          "🎲 <strong>運氣與期望值解析：</strong>你這場實際拿下 <strong>" + finalMyScore + " 分</strong>，比累積期望值 <strong>" + totalEV.toFixed(2) + " 分</strong>少了 <strong>" + Math.abs(luckDiff).toFixed(2) + " 分</strong>，代表今天運氣稍差一點。只要堅持選擇高期望值戰術，長期打下來平均得分就會穩穩提升！";
+      } else {
+        luckText =
+          "🎲 <strong>運氣與期望值解析：</strong>你這場實際拿下 <strong>" + finalMyScore + " 分</strong>，與累積期望值 <strong>" + totalEV.toFixed(2) + " 分</strong>完全一致，完美展現了期望值的長期平均意義！";
+      }
+      document.getElementById("luckExplanation").innerHTML = luckText;
+
+      var optimalCount = gameState.history.filter(function (item) {
+        return item.rankedOptions[0].index === item.chosenIndex;
+      }).length;
+
+      document.getElementById("optimalCountText").textContent =
+        "🎯 決策精準度：9 局中有 " + optimalCount + " 局選到期望值最高戰術！";
+
+      var reviewContainer = document.getElementById("reviewListContainer");
+      reviewContainer.innerHTML = "";
+
+      gameState.history.forEach(function (item) {
+        var isOptimal = item.rankedOptions[0].index === item.chosenIndex;
+        var chosenOpt = item.question.options[item.chosenIndex];
+        var div = document.createElement("div");
+        div.className = "review-item " + (isOptimal ? "optimal" : "missed");
+
+        var ranksLine = item.rankedOptions
+          .map(function (r, idx) {
+            return "第" + (idx + 1) + "名 " + r.name + "(" + r.ev.toFixed(2) + "分)";
+          })
+          .join(" ＞ ");
+
+        var simTag = item.isSimulatedPrior ? "（測試模式預設前段局數）" : "";
+
+        div.innerHTML =
+          '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-weight:800;">' +
+            "<span>第 " + item.inning + " 局（" + getBasesLabel(item.question.bases) + "，" + item.question.outs + " 出局）" + simTag + "</span>" +
+            "<span>" + (isOptimal ? "✅ 選到最佳解" : "⚠️ 可再優化") + "</span>" +
+          "</div>" +
+          '<div style="margin: 6px 0;">' +
+            "你的選擇：<strong>" + chosenOpt.name + "</strong>（" + (item.isSuccess ? "成功" : "失敗") + "，本局得 <strong>" + formatSignedPoints(item.earnedPoints) + "</strong>）" +
+          "</div>" +
+          '<div style="color: var(--text-muted);">' +
+            "期望值排名：" + ranksLine +
+          "</div>";
+
+        reviewContainer.appendChild(div);
+      });
+
+      var shareText =
+        "我在《九局下半：機率總教練》拿下 " + finalMyScore + " 分（對手 " + finalOppScore + " 分），9 局中有 " + optimalCount + " 局選到最佳戰術！";
+
+      document.getElementById("btnCopyResult").onclick = function () {
+        copyShareText(shareText);
+      };
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function copyShareText(text) {
+      var manualBox = document.getElementById("manualCopyBox");
+      var manualArea = document.getElementById("manualCopyText");
+      manualArea.value = text;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          var btn = document.getElementById("btnCopyResult");
+          btn.textContent = "✅ 已複製戰績到剪貼簿！";
+          setTimeout(function () {
+            btn.textContent = "📋 複製戰績分享";
+          }, 2500);
+        }).catch(function () {
+          manualBox.style.display = "block";
+          manualArea.focus();
+          manualArea.select();
+        });
+      } else {
+        manualBox.style.display = "block";
+        manualArea.focus();
+        manualArea.select();
+      }
+    }
+
+    function refreshHomeStats() {
+      var best = parseInt(safeGetStorage(STORAGE_KEYS.BEST_SCORE, "0"), 10) || 0;
+      var games = parseInt(safeGetStorage(STORAGE_KEYS.GAMES_PLAYED, "0"), 10) || 0;
+      document.getElementById("bestScoreStat").textContent = best + " 分";
+      document.getElementById("gamesPlayedStat").textContent = games + " 場";
+    }
+
+    // =========================================================================
+    // 初始化與事件綁定
+    // =========================================================================
+    (function init() {
+      var savedTheme = safeGetStorage(STORAGE_KEYS.THEME, "light");
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark-mode");
+      }
+
+      refreshHomeStats();
+
+      document.getElementById("btnTheme").addEventListener("click", function () {
+        var isDark = document.body.classList.toggle("dark-mode");
+        safeSetStorage(STORAGE_KEYS.THEME, isDark ? "dark" : "light");
+      });
+
+      document.getElementById("btnRules").addEventListener("click", function () {
+        document.getElementById("rulesModal").style.display = "block";
+      });
+
+      document.getElementById("btnCloseRules").addEventListener("click", function () {
+        document.getElementById("rulesModal").style.display = "none";
+      });
+
+      document.getElementById("rulesModal").addEventListener("click", function (e) {
+        if (e.target === this) {
+          this.style.display = "none";
+        }
+      });
+
+      document.getElementById("btnStartGame").addEventListener("click", function () {
+        startNewGame(null);
+      });
+
+      document.getElementById("btnPlayAgain").addEventListener("click", function () {
+        startNewGame(null);
+      });
+
+      // 若網址帶有隱藏測試參數，直接啟動對應測試情境
+      if (ACTIVE_TEST_MODE) {
+        startNewGame(ACTIVE_TEST_MODE);
+      }
+    })();
+  </script>
+</body>
+</html>
